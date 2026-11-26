@@ -314,7 +314,7 @@
         totalSets: 3,
         restAfterSet: 90,
         exercises: [
-          { name: "Mountain climber", isTimer: true, isCardioNoLog: true, workTime: 90 },
+          { name: "Burpees", isTimer: false, defaultReps: 8, defaultKg: 0 },
           { name: "Rematore", isTimer: false, defaultReps: 18, defaultKg: 12 },
           { name: "Criss Cross", isTimer: false, defaultReps: 14, defaultKg: 0 }
         ]
@@ -478,12 +478,13 @@
             </div>
           `;
         } else {
+          const badgeText = ex.workTime === 90 ? "1'30\" (bip 45s)" : `${ex.workTime}"`;
           html = `
             <div class="p-2.5 bg-[#0b0f14] rounded-xl border border-zinc-800/90 flex items-center justify-between gap-2">
               <div class="min-w-0 flex-1">
                 <div class="flex items-center justify-between gap-2">
                   <h3 class="font-bold text-zinc-100 text-xs truncate tracking-wide">${ex.name}</h3>
-                  ${ex.isCardioNoLog ? `<span class="text-[10px] font-mono text-emerald-400 bg-emerald-950/70 border border-emerald-800/50 px-1.5 py-0.5 rounded shrink-0">1'30" (bip 45s)</span>` : ''}
+                  ${ex.isCardioNoLog ? `<span class="text-[10px] font-mono text-emerald-400 bg-emerald-950/70 border border-emerald-800/50 px-1.5 py-0.5 rounded shrink-0">${badgeText}</span>` : ''}
                 </div>
                 ${ex.note ? `<p class="text-[11px] text-zinc-400 italic truncate mt-0.5">${ex.note}</p>` : ''}
               </div>
@@ -524,7 +525,12 @@
               startWorkTimer(timerEx.workTime);
             } else {
               state = "WORKING";
+              const display = document.getElementById('timer-display');
+              const label = document.getElementById('timer-label');
               const actionBtn = document.getElementById('main-action-btn');
+
+              label.textContent = "ESEGUI LA SERIE";
+              display.className = "text-4xl font-black font-mono text-emerald-400";
               actionBtn.textContent = "FATTO (INIZIA RIPOSO)";
               actionBtn.className = "w-full py-2.5 bg-teal-600/90 hover:bg-teal-500/90 text-zinc-950 font-black text-base rounded-xl transition uppercase tracking-wider";
             }
@@ -759,11 +765,12 @@
 
       block.exercises.forEach((ex, idx) => {
         if (ex.isCardioNoLog) {
-          workoutLogs[ex.name] = "1'30\" (Cardio)";
+          const durationLabel = ex.workTime === 90 ? "1'30\"" : `${ex.workTime}"`;
+          workoutLogs[ex.name] = `${durationLabel} (Cardio)`;
           container.innerHTML += `
             <div class="p-2.5 bg-[#0b0f14] rounded-xl border border-zinc-800/80 flex items-center justify-between">
               <span class="text-xs font-bold text-zinc-300">${ex.name}</span>
-              <span class="text-[11px] font-mono font-bold text-emerald-400">✓ 1'30"</span>
+              <span class="text-[11px] font-mono font-bold text-emerald-400">✓ ${durationLabel}</span>
             </div>
           `;
         } else {
@@ -813,7 +820,8 @@
       const block = workoutBlocks[currentBlockIndex];
       block.exercises.forEach((ex, idx) => {
         if (ex.isCardioNoLog) {
-          workoutLogs[ex.name] = "1'30\" (Cardio)";
+          const durationLabel = ex.workTime === 90 ? "1'30\"" : `${ex.workTime}"`;
+          workoutLogs[ex.name] = `${durationLabel} (Cardio)`;
         } else if (ex.noReps) {
           const kgSlider = document.getElementById(`block-ex-kg-${idx}`);
           const kg = kgSlider ? parseInt(kgSlider.value) || 0 : 0;
